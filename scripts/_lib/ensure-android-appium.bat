@@ -32,9 +32,10 @@ call :appiumReady
 if errorlevel 1 goto :appiumMissing
 
 call :driverReady
-if errorlevel 1 call :installDriver
-call :driverReady
+if not errorlevel 1 goto :driverOk
+call :installDriver
 if errorlevel 1 goto :driverMissing
+:driverOk
 
 set "ANDROID_SDK_ROOT=%ANDROID_HOME%"
 set "PATH=%ANDROID_HOME%\platform-tools;%NODE_HOME%;%PATH%"
@@ -216,17 +217,24 @@ exit /b 0
 
 :driverReady
 call "%APPIUM_CMD%" driver list --installed >"%TEMP%\airpay-appium-drivers.txt" 2>&1
-if errorlevel 1 exit /b 1
-findstr /i /c:"uiautomator2@" "%TEMP%\airpay-appium-drivers.txt" >nul
-exit /b %ERRORLEVEL%
+findstr /i /c:"uiautomator2" "%TEMP%\airpay-appium-drivers.txt" >nul
+if not errorlevel 1 exit /b 0
+exit /b 1
 
 :installDriver
 echo [toolchain] Installing the Appium UiAutomator2 driver.
 if not defined APPIUM_HOME set "APPIUM_HOME=%USERPROFILE%\.appium"
-call "%APPIUM_CMD%" driver install uiautomator2
-if errorlevel 1 echo [toolchain] UiAutomator2 driver install failed.
-if errorlevel 1 exit /b 1
-exit /b 0
+call "%APPIUM_CMD%" driver install uiautomator2 >"%TEMP%\airpay-appium-driver-install.txt" 2>&1
+type "%TEMP%\airpay-appium-driver-install.txt"
+findstr /i /c:"already installed" "%TEMP%\airpay-appium-driver-install.txt" >nul
+if not errorlevel 1 (
+  echo [toolchain] UiAutomator2 is already installed.
+  exit /b 0
+)
+findstr /i /c:"successfully installed" "%TEMP%\airpay-appium-driver-install.txt" >nul
+if not errorlevel 1 exit /b 0
+echo [toolchain] UiAutomator2 driver install failed.
+exit /b 1
 
 :needCurl
 where curl.exe >nul 2>&1
