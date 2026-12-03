@@ -50,6 +50,11 @@ public class SalariedIncomeScreen extends BaseScreen {
         chooseList("Months", CapitalExcel.text("ExperienceMonths", "0"));
     }
 
+    public boolean tapContinueIfPresent() {
+        return tapFirst(Duration.ofSeconds(3),
+                MobileWaits.xpath("//android.widget.Button[contains(@content-desc,'Continue')]"));
+    }
+
     /** The two boxes have an empty hint. The first is salary and the second is EMI. */
     private void typeBoxes(String salary, String emi) {
         typeBox(0, salary);

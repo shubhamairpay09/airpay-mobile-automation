@@ -24,7 +24,7 @@ echo.
 echo === %MODULE%  product=%PRODUCT%  env=%ENV%  suite=%SUITE% ===
 echo Logs:        %CD%\target\%PRODUCT%\logs\automation.log
 echo Cucumber:    %CD%\target\%PRODUCT%\cucumber-reports\cucumber.html
-echo Allure:      %CD%\target\%PRODUCT%\allure-report\index.html
+echo Allure:      served in the browser after the run. Do not open the html file directly.
 if /i not "%SUITE%"=="a11y" if /i not "%A11Y%"=="Yes" (
   echo Screenshots: %CD%\target\%PRODUCT%\screenshots\failures
   echo              A screenshot is saved only when a functional scenario fails.

@@ -358,6 +358,10 @@ public abstract class BaseScreen {
         if (src.isBlank() || isTabHub(src) || headerIsOpenSettings(src) || src.contains("Open settings")) {
             return false;
         }
+        // Airpay gateway header is not a Flutter Back chip. A tap there stays on the payment page.
+        if (src.contains("Digital Gold Payment") || src.contains("Transaction amount")) {
+            return false;
+        }
         if (tapFirst(Duration.ofMillis(500),
                 MobileWaits.xpath("//android.widget.Button[@content-desc='Back']"),
                 MobileWaits.xpath("//*[@content-desc='Back']"))) {

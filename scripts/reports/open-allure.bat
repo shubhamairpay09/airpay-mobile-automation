@@ -39,44 +39,31 @@ if errorlevel 1 (
   echo Allure generate failed. Results are still in %CD%\%RESULTS%
   exit /b 1
 )
-echo Allure report: %CD%\%REPORT%\index.html
-if defined JENKINS_URL goto :generated
-if defined JENKINS_HOME goto :generated
+echo Allure report generated.
+rem JENKINS_HOME stays set because Jenkins is installed. Skip the browser only inside a Jenkins build.
+if /i "%CI%"=="true" goto :generated
+if defined BUILD_NUMBER goto :generated
 if /i "%OPEN_ALLURE_BROWSER%"=="No" goto :generated
 
 set "PORT=4811"
 if /i "%PRODUCT%"=="money" set "PORT=4812"
 if /i "%PRODUCT%"=="vyaapaar" set "PORT=4813"
 
-for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":%PORT% " ^| findstr LISTENING') do (
-  taskkill /PID %%P /F >nul 2>&1
-)
+rem HttpListener is owned by System in netstat, so stop the previous report server by its script.
+powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*serve-allure.ps1*' -and $_.CommandLine -like '*-Port %PORT%*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
 
-rem Headless so Allure does not also open the default browser. Chrome is started below.
-start "Allure %PRODUCT%" /MIN cmd /c "set JAVA_TOOL_OPTIONS=-Djava.awt.headless=true&& call ""%ALLURE_BAT%"" open -h 127.0.0.1 -p %PORT% ""%CD%\%REPORT%"""
+rem The html file stays on Loading in a browser. Serve it, then open that address.
+start "Allure %PRODUCT%" /MIN powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0serve-allure.ps1" -Root "%CD%\%REPORT%" -Port %PORT%
 
-set /a TRIES=0
-:waitport
-set /a TRIES+=1
-netstat -ano | findstr ":%PORT% " | findstr LISTENING >nul
-if not errorlevel 1 goto :openchrome
-if %TRIES% GEQ 25 (
-  echo Allure server did not start. Open %CD%\%REPORT%\index.html manually.
+powershell.exe -NoProfile -Command "$ok=$false; 1..40 | ForEach-Object { try { (New-Object Net.Sockets.TcpClient('127.0.0.1', %PORT%)).Close(); $ok=$true; break } catch { Start-Sleep -Milliseconds 250 } }; if (-not $ok) { exit 1 }"
+if errorlevel 1 (
+  echo Allure server did not start. Open http://127.0.0.1:%PORT%/ only after the server is running.
+  echo Do not open %CD%\%REPORT%\index.html. That file stays on Loading.
   exit /b 1
 )
-timeout /t 1 /nobreak >nul
-goto :waitport
 
-:openchrome
-set "CHROME=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
-if not exist "%CHROME%" set "CHROME=%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe"
-if not exist "%CHROME%" set "CHROME=%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"
-if not exist "%CHROME%" (
-  echo Chrome was not found. Report URL: http://127.0.0.1:%PORT%/
-  exit /b 0
-)
-start "" "%CHROME%" "http://127.0.0.1:%PORT%/"
-echo Opened Allure in Chrome: http://127.0.0.1:%PORT%/
+start "" "http://127.0.0.1:%PORT%/"
+echo Opened Allure: http://127.0.0.1:%PORT%/
 exit /b 0
 
 :generated

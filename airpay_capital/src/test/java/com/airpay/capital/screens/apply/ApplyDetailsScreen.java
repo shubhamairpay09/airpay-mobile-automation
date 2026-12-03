@@ -92,6 +92,7 @@ public class ApplyDetailsScreen extends BaseScreen {
         if (!addressVisible()) {
             return;
         }
+        waitUntil(() -> !addressBoxes().isEmpty(), Duration.ofSeconds(8));
         String[] values = {
                 CapitalExcel.text("Pincode", "110001"),
                 CapitalExcel.text("House", "12A"),
@@ -138,30 +139,46 @@ public class ApplyDetailsScreen extends BaseScreen {
     }
 
     private List<WebElement> addressBoxes() {
-        List<WebElement> boxes = new ArrayList<>();
+        List<WebElement> any = new ArrayList<>();
         for (WebElement field : driver.findElements(MobileWaits.xpath("//android.widget.EditText[@clickable='true']"))) {
             try {
                 if (field.isDisplayed()) {
-                    boxes.add(field);
+                    any.add(field);
                 }
             } catch (Exception ignored) {
                 // stale
             }
         }
-        boxes.sort(Comparator.comparingInt(field -> field.getRect().y));
-        return boxes;
+        any.sort(Comparator.comparingInt(field -> field.getRect().y));
+        return any;
     }
 
-    private static boolean addressShows(WebElement field, String value) {
+    private boolean addressShows(WebElement field, String value) {
+        String label = fieldLabel(field).replace(",", "");
+        String wanted = value.replace(",", "").toLowerCase();
+        return label.contains(wanted);
+    }
+
+    private static String fieldLabel(WebElement field) {
+        StringBuilder label = new StringBuilder();
+        appendAttrs(label, field);
         try {
-            String hint = field.getAttribute("hint");
-            String desc = field.getAttribute("content-desc");
-            String text = field.getAttribute("text");
-            String label = ((hint == null ? "" : hint) + " " + (desc == null ? "" : desc) + " "
-                    + (text == null ? "" : text)).toLowerCase().replace(",", "");
-            return label.contains(value.replace(",", "").toLowerCase());
+            for (WebElement child : field.findElements(MobileWaits.xpath(".//*"))) {
+                appendAttrs(label, child);
+            }
         } catch (Exception ignored) {
-            return false;
+            // The box has no child label.
+        }
+        return label.toString().toLowerCase();
+    }
+
+    private static void appendAttrs(StringBuilder label, WebElement field) {
+        try {
+            label.append(' ').append(field.getAttribute("hint"));
+            label.append(' ').append(field.getAttribute("content-desc"));
+            label.append(' ').append(field.getAttribute("text"));
+        } catch (Exception ignored) {
+            // stale
         }
     }
 

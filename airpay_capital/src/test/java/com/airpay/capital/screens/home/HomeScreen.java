@@ -98,6 +98,20 @@ public class HomeScreen extends BaseScreen {
                 sleep(300);
                 continue;
             }
+            if (sourceContains("Go to Dashboard")) {
+                List<WebElement> dashboard = driver.findElements(MobileWaits.xpath(
+                        "//android.widget.Button[@content-desc='Go to Dashboard']"));
+                if (!dashboard.isEmpty()) {
+                    var r = dashboard.get(0).getRect();
+                    // The button sits on the bottom edge, so the centre tap hits the navigation bar.
+                    int y = r.y + Math.min(Math.max(r.height / 5, 10), 18);
+                    adbTap(r.x + Math.max(r.width / 2, 1), y);
+                } else {
+                    tapLabel("Go to Dashboard");
+                }
+                waitUntilSourceContains(Duration.ofSeconds(6), "Tab 1 of 3", "Apply Now");
+                continue;
+            }
             if (journeyInProgress()
                     || (sourceContains("Back") && !sourceContains("Tab 1 of 3"))) {
                 if (!tapCenter(MobileWaits.xpath("//android.widget.Button[@content-desc='Back']"))

@@ -547,25 +547,36 @@ public class ExcelPostLoginSteps {
             if (onMainChrome()) {
                 return;
             }
-            if (home.tapLabelFast("Go to Dashboard")) {
-                sleepQuiet(700);
+            String src = home.pageSource();
+            if (src.contains("Go to Dashboard") || src.contains("Go To Dashboard")) {
+                if (home.tapLabelFast("Go to Dashboard") || home.tapLabelFast("Go To Dashboard")) {
+                    unlockPinAndSkipBiometric();
+                    continue;
+                }
+            }
+            if (onAirpayGateway(src)) {
+                home.pressSystemBack();
+                home.waitUntil(() -> onMainChrome() || !onAirpayGateway(home.pageSource()), Duration.ofSeconds(4));
                 unlockPinAndSkipBiometric();
                 continue;
             }
             if (home.tapBack() || home.tapLabelFast("Close") || home.tapLabelFast("Cancel")) {
-                sleepQuiet(500);
                 unlockPinAndSkipBiometric();
                 continue;
             }
             home.tapHeaderBack();
-            sleepQuiet(500);
-            // Airpay WebView often has no in-app Back — one system Back leaves gateway only.
             if (i >= 1 && !onMainChrome()) {
                 home.pressSystemBack();
-                sleepQuiet(700);
                 unlockPinAndSkipBiometric();
             }
         }
+    }
+
+    /** Airpay WebView has no Flutter Back. System Back is the way off this page. */
+    private boolean onAirpayGateway(String src) {
+        return src.contains("Digital Gold Payment")
+                || src.contains("Transaction amount")
+                || (src.contains("Order ID") && src.contains("Continue") && src.contains("WebView"));
     }
 
     /** Tab bar present — 2.1.4 is Home | FinSight | Calculators (Products is the old label). */

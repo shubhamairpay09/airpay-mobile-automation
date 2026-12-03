@@ -308,7 +308,7 @@ public final class CapitalExcel {
                 {"#", "Blank value", "Leave Value empty to keep the DEFAULT.",
                         "A blank cell is ignored. The test then uses DEFAULT, and only then the value written in code."},
                 {"#", "Keys", "PAN, Name, Email, LoanAmount, Gender, DateOfBirthDay, DateOfBirthMonth, DateOfBirthYear, Occupation, Product.",
-                        "Also MonthlyIncome, MonthlySalary, ExistingEmi, SalaryMode, EmployerCategory, ExperienceYears, ExperienceMonths, Pincode, House, Street, City, State, LenderName. Key matching ignores case."},
+                        "Also MonthlyIncome, MonthlySalary, ExistingEmi, SalaryMode, EmployerCategory, ExperienceYears, ExperienceMonths, EmploymentMonths, PropertyType, PropertyValue, LoanTenure, Designation, Pincode, House, Street, City, State, LenderName. Key matching ignores case."},
                 {"#", "Gender", "Male, Female, or Others.",
                         "This is the option tapped in the gender list."},
                 {"#", "Date of birth", "DateOfBirthDay, DateOfBirthMonth, and DateOfBirthYear.",
@@ -353,6 +353,16 @@ public final class CapitalExcel {
                 "Years tapped for Total Work Experience.");
         put(book, sheet, "DEFAULT", "ExperienceMonths", "0",
                 "Months tapped for Total Work Experience.");
+        put(book, sheet, "DEFAULT", "EmploymentMonths", "24",
+                "Typed into Months in Current Employment on Additional Details.");
+        put(book, sheet, "DEFAULT", "PropertyType", "Residential",
+                "Option tapped for Property Type. Residential, Commercial, or Red zone.");
+        put(book, sheet, "DEFAULT", "PropertyValue", "5000000",
+                "Typed into Estimated Property Value.");
+        put(book, sheet, "DEFAULT", "LoanTenure", "240",
+                "Typed into Preferred Loan Tenure, in months.");
+        put(book, sheet, "DEFAULT", "Designation", "Manager",
+                "Typed into Designation.");
         put(book, sheet, "DEFAULT", "Pincode", "110001",
                 "Typed into the address pincode. A valid 6-digit code so city and state can fill.");
         put(book, sheet, "DEFAULT", "House", "12A",

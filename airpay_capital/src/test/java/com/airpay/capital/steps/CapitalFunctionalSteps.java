@@ -354,7 +354,8 @@ public class CapitalFunctionalSteps {
     @Then("the personal details screen should be displayed")
     public void assertPersonalDetailsScreen() {
         Assertions.assertThat(journeyFlow.applicationDetailsVisible() || journeyFlow.addressVisible()
-                        || journeyFlow.workDetailsVisible() || journeyFlow.offersAreVisible())
+                        || journeyFlow.workDetailsVisible() || journeyFlow.additionalDetailsVisible()
+                        || journeyFlow.offersAreVisible())
                 .as("Personal details should show PAN, name, email, and desired loan amount, or the saved journey should already be on offers")
                 .isTrue();
     }

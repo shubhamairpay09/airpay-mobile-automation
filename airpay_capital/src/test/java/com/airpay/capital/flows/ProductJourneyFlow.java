@@ -1,6 +1,7 @@
 package com.airpay.capital.flows;
 
 import com.airpay.capital.data.CapitalExcel;
+import com.airpay.capital.screens.apply.AdditionalDetailsScreen;
 import com.airpay.capital.screens.apply.ApplyDetailsScreen;
 import com.airpay.capital.screens.apply.EligibilityScreen;
 import com.airpay.capital.screens.apply.OccupationScreen;
@@ -34,6 +35,7 @@ public class ProductJourneyFlow {
     private final OccupationScreen occupation;
     private final ApplyDetailsScreen applyDetails;
     private final SalariedIncomeScreen salariedIncome;
+    private final AdditionalDetailsScreen additionalDetails;
     private final SelfEmployedDetailsScreen selfEmployedDetails;
     private final EligibilityScreen eligibility;
 
@@ -45,6 +47,7 @@ public class ProductJourneyFlow {
         this.occupation = new OccupationScreen(context);
         this.applyDetails = new ApplyDetailsScreen(context);
         this.salariedIncome = new SalariedIncomeScreen(context);
+        this.additionalDetails = new AdditionalDetailsScreen(context);
         this.selfEmployedDetails = new SelfEmployedDetailsScreen(context);
         this.eligibility = new EligibilityScreen(context);
     }
@@ -110,14 +113,19 @@ public class ProductJourneyFlow {
         return salariedIncome.isDisplayed();
     }
 
+    public boolean additionalDetailsVisible() {
+        return additionalDetails.isDisplayed();
+    }
+
     public boolean productSurfaceVisible() {
         return home.featurePageVisible() || occupationVisible() || applicationDetailsVisible()
-                || addressVisible() || workDetailsVisible() || journeyInProgress() || offersAreVisible();
+                || addressVisible() || workDetailsVisible() || additionalDetailsVisible()
+                || journeyInProgress() || offersAreVisible();
     }
 
     public boolean applyEntryVisible() {
         return occupationVisible() || applicationDetailsVisible() || addressVisible()
-                || workDetailsVisible() || journeyInProgress() || offersAreVisible();
+                || workDetailsVisible() || additionalDetailsVisible() || journeyInProgress() || offersAreVisible();
     }
 
     /** Checks the feature-page terms and taps Apply Now. No-op when the apply flow is already open. */
@@ -134,7 +142,8 @@ public class ProductJourneyFlow {
 
     /** Selects the Excel occupation, then opens personal details. A saved journey is resumed instead. */
     public void selectOccupationAndOpenDetails() {
-        if (addressVisible() || workDetailsVisible() || applicationDetailsVisible() || offersAreVisible()) {
+        if (addressVisible() || workDetailsVisible() || additionalDetailsVisible()
+                || applicationDetailsVisible() || offersAreVisible()) {
             return;
         }
         if (journeyInProgress()) {
@@ -149,14 +158,15 @@ public class ProductJourneyFlow {
     }
 
     public void enterIdentityFromExcel() {
-        if (offersAreVisible() || addressVisible() || workDetailsVisible() || !applicationDetailsVisible()) {
+        if (offersAreVisible() || addressVisible() || workDetailsVisible() || additionalDetailsVisible()
+                || !applicationDetailsVisible()) {
             return;
         }
         applyDetails.enterIdentityFromExcel();
     }
 
     public String missingIdentityValues() {
-        if (offersAreVisible() || addressVisible() || workDetailsVisible()) {
+        if (offersAreVisible() || addressVisible() || workDetailsVisible() || additionalDetailsVisible()) {
             return "";
         }
         return applyDetails.missingIdentityValues();
@@ -167,7 +177,7 @@ public class ProductJourneyFlow {
         if (offersAreVisible()) {
             return;
         }
-        if (addressVisible() || workDetailsVisible()) {
+        if (addressVisible() || workDetailsVisible() || additionalDetailsVisible()) {
             submitAddressAndWork();
             return;
         }
@@ -187,11 +197,24 @@ public class ProductJourneyFlow {
 
     /** Address Continue opens Work Details. Fill that form before Check Eligibility. */
     private void submitAddressAndWork() {
+        applyDetails.waitUntil(() -> applyDetails.addressVisible() || salariedIncome.isDisplayed()
+                        || eligibility.offersAreVisible() || eligibility.checkEligibilityVisible(),
+                Duration.ofSeconds(8));
         applyDetails.fillAddressIfDisplayed();
+        applyDetails.waitUntil(() -> salariedIncome.isDisplayed() || eligibility.offersAreVisible()
+                        || eligibility.checkEligibilityVisible(),
+                Duration.ofSeconds(8));
         if (salariedIncome.isDisplayed()) {
             salariedIncome.fillIfDisplayed();
+            salariedIncome.tapContinueIfPresent();
+            salariedIncome.waitUntil(() -> !salariedIncome.isDisplayed() || additionalDetails.isDisplayed()
+                            || eligibility.offersAreVisible(),
+                    Duration.ofSeconds(8));
         }
-        if (eligibility.checkEligibilityVisible()) {
+        if (additionalDetails.isDisplayed()) {
+            additionalDetails.fillIfDisplayed();
+        }
+        if (!salariedIncome.isDisplayed() && eligibility.checkEligibilityVisible()) {
             eligibility.tapCheckEligibility();
         }
     }
